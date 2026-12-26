@@ -1,0 +1,9 @@
+{
+  "name": "FIGHT IQ European MMA Club Platform",
+  "short_name": "FIGHT IQ",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#08111e",
+  "theme_color": "#08111e",
+  "description": "European pilot MVP for MMA clubs, coaches and fighters"
+}
