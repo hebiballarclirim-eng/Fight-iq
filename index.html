@@ -81,4 +81,5 @@ const prog=[['MMA Fundamentals','Striking, wrestling transitions, cage awareness
 document.getElementById('programList').innerHTML=prog.map(p=>`<div class="card"><span class="tag blue">PROGRAM TEMPLATE</span><h3 style="margin-top:12px">${p[0]}</h3><p class="muted small">${p[1]}</p><div class="small">${p[2]}</div><button class="secondary" style="margin-top:12px" onclick="alert('Template preview: ${p[0]}. Coach customization is part of the live product roadmap.')">Preview template</button></div>`).join('');
 document.getElementById('lang').addEventListener('change',e=>{let w=words[e.target.value];document.querySelectorAll('[data-i18n]').forEach(el=>{let k=el.dataset.i18n;if(w[k])el.textContent=w[k]})});
 render();
-</script></body></html>
+</script> <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script> </body></html>
