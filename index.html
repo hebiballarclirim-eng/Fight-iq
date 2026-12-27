@@ -84,21 +84,10 @@ render();
 </script> <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script> 
 <script>
+<script>
 (function () {
-  const config = window.FIGHT_IQ_CONFIG;
-
-  if (!window.supabase || !config ||
-      !config.SUPABASE_URL || !config.SUPABASE_ANON_KEY) {
-    console.error("FIGHT IQ: Supabase configuration is missing.");
-    return;
-  }
-
-  const client = window.supabase.createClient(
-    config.SUPABASE_URL,
-    config.SUPABASE_ANON_KEY
-  );
-
   const panel = document.createElement("section");
+
   panel.style.cssText =
     "max-width:500px;margin:24px auto;padding:24px;" +
     "background:#171717;color:white;border:1px solid #333;" +
@@ -107,20 +96,26 @@ render();
   panel.innerHTML = `
     <h2>FIGHT IQ — Account</h2>
     <p>Create your account or sign in.</p>
+
     <input id="fiq-email" type="email" placeholder="Email"
       style="box-sizing:border-box;width:100%;padding:12px;margin:8px 0;">
+
     <input id="fiq-password" type="password" placeholder="Password"
       style="box-sizing:border-box;width:100%;padding:12px;margin:8px 0;">
+
     <button id="fiq-signup" style="padding:12px;margin:8px 4px 8px 0;">
       Create account
     </button>
+
     <button id="fiq-login" style="padding:12px;margin:8px 4px;">
       Sign in
     </button>
+
     <button id="fiq-logout" style="padding:12px;margin:8px 4px;">
       Sign out
     </button>
-    <p id="fiq-status">Not signed in.</p>
+
+    <p id="fiq-status">Checking Supabase connection...</p>
   `;
 
   document.body.prepend(panel);
@@ -129,40 +124,80 @@ render();
   const password = panel.querySelector("#fiq-password");
   const status = panel.querySelector("#fiq-status");
 
-  panel.querySelector("#fiq-signup").onclick = async () => {
-    status.textContent = "Creating account...";
-    const { data, error } = await client.auth.signUp({
-      email: email.value.trim(),
-      password: password.value
-    });
+  const config = window.FIGHT_IQ_CONFIG;
+  const sdk = window.supabase;
 
-    status.textContent = error
-      ? error.message
-      : "Account created. Check your email if confirmation is required.";
+  if (!sdk || typeof sdk.createClient !== "function") {
+    status.textContent = "Error: Supabase library did not load. Check internet/CDN.";
+    return;
+  }
+
+  if (!config || !config.SUPABASE_URL || !config.SUPABASE_ANON_KEY) {
+    status.textContent = "Error: Supabase configuration is missing. Check supabase-config.js.";
+    return;
+  }
+
+  const client = sdk.createClient(
+    config.SUPABASE_URL,
+    config.SUPABASE_ANON_KEY
+  );
+
+  panel.querySelector("#fiq-signup").onclick = async () => {
+    try {
+      status.textContent = "Creating account...";
+
+      const { error } = await client.auth.signUp({
+        email: email.value.trim(),
+        password: password.value
+      });
+
+      status.textContent = error
+        ? error.message
+        : "Account created. Check your email if confirmation is required.";
+    } catch (error) {
+      status.textContent = error.message;
+    }
   };
 
   panel.querySelector("#fiq-login").onclick = async () => {
-    status.textContent = "Signing in...";
-    const { data, error } = await client.auth.signInWithPassword({
-      email: email.value.trim(),
-      password: password.value
-    });
+    try {
+      status.textContent = "Signing in...";
 
-    status.textContent = error
-      ? error.message
-      : "Signed in successfully: " + data.user.email;
+      const { data, error } = await client.auth.signInWithPassword({
+        email: email.value.trim(),
+        password: password.value
+      });
+
+      status.textContent = error
+        ? error.message
+        : "Signed in successfully: " + data.user.email;
+    } catch (error) {
+      status.textContent = error.message;
+    }
   };
 
   panel.querySelector("#fiq-logout").onclick = async () => {
-    const { error } = await client.auth.signOut();
-    status.textContent = error ? error.message : "Signed out.";
+    try {
+      const { error } = await client.auth.signOut();
+      status.textContent = error ? error.message : "Signed out.";
+    } catch (error) {
+      status.textContent = error.message;
+    }
   };
 
-  client.auth.getSession().then(({ data }) => {
-    if (data.session) {
+  client.auth.getSession().then(({ data, error }) => {
+    if (error) {
+      status.textContent = error.message;
+    } else if (data.session) {
       status.textContent = "Signed in: " + data.session.user.email;
+    } else {
+      status.textContent = "Connected to Supabase. Not signed in.";
     }
+  }).catch(error => {
+    status.textContent = "Connection error: " + error.message;
   });
+
 })();
+</script>
 </script>
  </body></html>
